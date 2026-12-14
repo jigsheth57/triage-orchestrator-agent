@@ -2,11 +2,17 @@ server:
   port: 8080
 
 spring:
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 120s
   application:
     name: triage-orchestrator-agent
   ai:
-    ollama:
+    openai:
+      # Local dev via Ollama's OpenAI-compatible API
       base-url: http://localhost:11434
+      api-key: ollama
       chat:
         options:
           model: llama3.2

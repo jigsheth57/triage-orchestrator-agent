@@ -9,11 +9,12 @@ spring:
     # and populates standard Spring AI OpenAI-compatible properties.
     # Fallback mappings for explicit VCAP_SERVICES inspection:
     openai:
-      base-url: ${vcap.services.clinical-llm.credentials.uri:${vcap.services.clinical-llm.credentials.endpoint:http://localhost:11434}}
-      api-key: ${vcap.services.clinical-llm.credentials.api-key:${vcap.services.clinical-llm.credentials.token:default-key}}
+      # clinical-llm (Tanzu GenAI ai-models) binding
+      base-url: ${vcap.services.clinical-llm.credentials.endpoint.openai_api_base}
+      api-key: ${vcap.services.clinical-llm.credentials.endpoint.api_key}
       chat:
         options:
-          model: ${vcap.services.clinical-llm.credentials.model:llama3.2}
+          model: ${LLM_MODEL:openai/gpt-oss-20b}
           temperature: 0.2
 
 a2a:

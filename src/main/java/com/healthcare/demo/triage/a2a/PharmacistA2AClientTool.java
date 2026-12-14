@@ -15,9 +15,11 @@ public class PharmacistA2AClientTool {
     private final RestClient restClient;
     private final String pharmacistBaseUrl;
 
-    public PharmacistA2AClientTool(@Value("${a2a.pharmacist-agent-url}") String pharmacistBaseUrl) {
+    public PharmacistA2AClientTool(@Value("${a2a.pharmacist-agent-url}") String pharmacistBaseUrl,
+                                   RestClient.Builder restClientBuilder) {
         this.pharmacistBaseUrl = pharmacistBaseUrl;
-        this.restClient = RestClient.builder().baseUrl(pharmacistBaseUrl).build();
+        // Boot-configured builder so spring.http.client.* timeouts apply (pharmacist does LLM + MCP calls)
+        this.restClient = restClientBuilder.baseUrl(pharmacistBaseUrl).build();
     }
 
     @Tool(description = "Consult the specialized Pharmacist Agent via A2A protocol to review prescription safety and allergy contraindications.")
