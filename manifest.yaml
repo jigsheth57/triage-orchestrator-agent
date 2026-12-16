@@ -13,11 +13,12 @@ applications:
     readiness-health-check-type: http
     readiness-health-check-http-endpoint: /readiness
     instances: 1
-    random-route: true
+    routes:
+      - route: triage-orchestrator-agent.apps.internal
     services:
       - clinical-llm
     env:
       SPRING_PROFILES_ACTIVE: tanzu
       JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 17.+ } }'
       # Direct internal container networking URL for A2A
-      A2A_PHARMACIST_AGENT_URL: http://pharmacist-agent.apps.internal:8080
+      A2A_PHARMACIST_AGENT_URL: https://pharmacist-agent.apps.internal:61443

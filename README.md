@@ -27,12 +27,12 @@ This service is one component of the **Multi-Agent Clinical Triage System**. The
 Browser ─SSO─> clinical-triage-sso-gateway ─> clinical-triage-ui ─> triage-orchestrator-agent
                 (p-identity)                    (React + nginx)       │ A2A (JSON-RPC)
                                                                       v
-                                                               pharmacist-agent ─MCP─> ehr-mcp-server ─> Postgres
+                                                               pharmacist-agent ─MCP─> mcp-gateway ─> ehr-mcp-server ─> Postgres
                                                                       │
                                                                clinical-llm (ai-models, OpenAI-compatible)
 ```
 
-All service-to-service traffic uses internal `*.apps.internal` routes (container-to-container), each hop allowed by an explicit `cf add-network-policy`. Only the SSO gateway has a public route.
+The pharmacist reaches EHR tools only via the MCP Gateway (no direct network policy to ehr-mcp). All service-to-service traffic uses internal `*.apps.internal` routes (container-to-container), each hop allowed by an explicit `cf add-network-policy`. Only the SSO gateway has a public route.
 
 **Role here:** orchestrator, called by `clinical-triage-ui` (nginx proxies `/api/`) and calling `pharmacist-agent` via `A2A_PHARMACIST_AGENT_URL`. Internal route only: `triage-orchestrator-agent.apps.internal`.
 
@@ -41,6 +41,6 @@ All service-to-service traffic uses internal `*.apps.internal` routes (container
 ```bash
 mvn clean package -DskipTests
 cf push                                   # manifest.yaml; binds clinical-llm
-cf add-network-policy triage-orchestrator-agent pharmacist-agent --protocol tcp --port 8080
-cf add-network-policy clinical-triage-ui triage-orchestrator-agent --protocol tcp --port 8080
+cf add-network-policy triage-orchestrator-agent pharmacist-agent --protocol tcp --port 61443
+cf add-network-policy clinical-triage-ui triage-orchestrator-agent --protocol tcp --port 61443
 ```
